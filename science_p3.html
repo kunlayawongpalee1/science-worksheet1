@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ใบงานวิทยาศาสตร์ ป.3: พลังงานและไฟฟ้า</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kanit', sans-serif; background-color: #fff7ed; }
+        .card { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .correct-ans { border-color: #10b981 !important; background-color: #ecfdf5 !important; color: #065f46; }
+        .incorrect-ans { border-color: #ef4444 !important; background-color: #fef2f2 !important; color: #991b1b; }
+        .loader { border-top-color: #f97316; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <script>
+        const APP_CONFIG = {
+            title: "วิชาวิทยาศาสตร์ ป.3: เรื่อง พลังงานและไฟฟ้า",
+            // ลิงก์ของคุณครูถูกใส่ไว้ที่นี่เรียบร้อยครับ
+            googleScriptUrl: "https://script.google.com/macros/s/AKfycbxSIBuhJzNAROnmocuzDQfo5dtqLq62c2xAIVcbfjZhORcsngsCFpWbgjWaGouThgl-kg/exec",
+            questions: [
+                { id: 1, q: "1. แหล่งพลังงานใดเป็นแหล่งพลังงานที่ 'ใช้แล้วหมดไป' ?", options: ["พลังงานลม", "พลังงานแสงอาทิตย์", "ถ่านหิน", "พลังงานน้ำ"], ans: 2 },
+                { id: 2, q: "2. อุปกรณ์ไฟฟ้าใดทำหน้าที่เปลี่ยนพลังงานไฟฟ้าเป็น 'พลังงานความร้อน' ?", options: ["พัดลม", "เตารีด", "วิทยุ", "หลอดไฟ"], ans: 1 },
+                { id: 3, q: "3. 'ไดนาโม' (Dynamo) คืออุปกรณ์ที่ใช้ทำหน้าที่อะไร ?", options: ["เก็บไฟฟ้า", "ใช้ไฟฟ้า", "ผลิตไฟฟ้า", "วัดกระแสไฟฟ้า"], ans: 2 },
+                { id: 4, q: "4. การเปิดไฟทิ้งไว้ในห้องที่ไม่มีคนอยู่ เป็นการกระทำที่เหมาะสมหรือไม่ ?", options: ["เหมาะสม เพราะทำให้ห้องสว่าง", "ไม่เหมาะสม เพราะเป็นการสิ้นเปลืองพลังงาน"], ans: 1 },
+                { id: 5, q: "5. พลังงานแสงอาทิตย์จัดเป็นพลังงานประเภทใด ?", options: ["พลังงานหมุนเวียน", "พลังงานที่ใช้แล้วหมดไป", "พลังงานที่สร้างขึ้นไม่ได้"], ans: 0 }
+            ]
+        };
+    </script>
+
+    <div class="max-w-3xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-orange-500">
+        <header class="bg-gradient-to-r from-orange-500 to-yellow-400 p-8 text-center text-white">
+            <h1 class="text-3xl font-bold mb-2">⚡ พลังงานและไฟฟ้า ⚡</h1>
+            <p class="opacity-90">ให้นักเรียนเลือกคำตอบที่ถูกต้องที่สุด</p>
+        </header>
+
+        <div class="p-6 bg-orange-50 grid grid-cols-2 gap-4 border-b">
+            <div class="space-y-1">
+                <label class="text-sm font-semibold text-orange-700 ml-1">ชื่อ-นามสกุล</label>
+                <input type="text" id="std-name" placeholder="ระบุชื่อของหนู" class="w-full p-3 rounded-xl border-2 border-orange-200 outline-none focus:border-orange-500 transition-all">
+            </div>
+            <div class="space-y-1">
+                <label class="text-sm font-semibold text-orange-700 ml-1">เลขที่</label>
+                <input type="number" id="std-no" placeholder="เลขที่" class="w-full p-3 rounded-xl border-2 border-orange-200 outline-none focus:border-orange-500 transition-all">
+            </div>
+        </div>
+
+        <div id="quiz-area" class="p-6 space-y-8">
+            <!-- Questions injected here by JS -->
+        </div>
+
+        <div class="p-8 bg-gray-50 text-center border-t">
+            <div id="loading" class="hidden flex justify-center items-center gap-3 mb-4">
+                <div class="loader rounded-full border-4 border-gray-200 h-8 w-8"></div>
+                <span class="text-orange-600 font-bold">กำลังส่งคะแนนไปหาคุณครู...</span>
+            </div>
+            
+            <button id="btn-submit" onclick="gradeAndSubmit()" class="w-full py-4 bg-orange-500 text-white rounded-2xl font-bold text-xl shadow-lg hover:bg-orange-600 active:scale-95 transition-all">
+                🚀 ส่งคำตอบและตรวจคะแนน
+            </button>
+            <p class="mt-4 text-xs text-gray-400 italic text-center">* เมื่อกดส่งแล้ว คะแนนจะไปปรากฏใน Google Sheet ของคุณครูทันที</p>
+        </div>
+    </div>
+
+    <script>
+        let userAnswers = {};
+
+        function init() {
+            const container = document.getElementById('quiz-area');
+            container.innerHTML = APP_CONFIG.questions.map((q, idx) => `
+                <div class="card p-6 bg-white rounded-2xl border-2 border-gray-100 shadow-sm" id="q-card-${idx}">
+                    <p class="text-lg font-bold text-gray-800 mb-4">${q.q}</p>
+                    <div class="grid gap-3">
+                        ${q.options.map((opt, optIdx) => `
+                            <button onclick="selectAns(${idx}, ${optIdx})" id="opt-${idx}-${optIdx}" 
+                                class="opt-btn-${idx} p-3 text-left border-2 border-gray-100 rounded-xl hover:bg-orange-50 transition-all">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectAns(qIdx, optIdx) {
+            userAnswers[qIdx] = optIdx;
+            document.querySelectorAll(`.opt-btn-${qIdx}`).forEach(b => {
+                b.classList.remove('bg-orange-500', 'text-white', 'border-orange-500');
+                b.classList.add('bg-white', 'text-gray-800', 'border-gray-100');
+            });
+            const btn = document.getElementById(`opt-${qIdx}-${optIdx}`);
+            btn.classList.replace('bg-white', 'bg-orange-500');
+            btn.classList.replace('text-gray-800', 'text-white');
+            btn.classList.replace('border-gray-100', 'border-orange-500');
+        }
+
+        async function gradeAndSubmit() {
+            const name = document.getElementById('std-name').value;
+            const no = document.getElementById('std-no').value;
+
+            if(!name || !no || Object.keys(userAnswers).length < APP_CONFIG.questions.length) {
+                alert("กรุณากรอกชื่อ เลขที่ และทำโจทย์ให้ครบทุกข้อก่อนส่งนะครับ 😊");
+                return;
+            }
+
+            let score = 0;
+            APP_CONFIG.questions.forEach((q, idx) => {
+                const card = document.getElementById(`q-card-${idx}`);
+                const selected = userAnswers[idx];
+                
+                if(selected === q.ans) {
+                    score++;
+                    card.classList.add('correct-ans');
+                } else {
+                    card.classList.add('incorrect-ans');
+                }
+            });
+
+            document.getElementById('btn-submit').disabled = true;
+            document.getElementById('loading').classList.remove('hidden');
+
+            const payload = {
+                timestamp: new Date().toLocaleString('th-TH'),
+                name: name,
+                no: no,
+                score: score,
+                total: APP_CONFIG.questions.length,
+                worksheet_title: APP_CONFIG.title
+            };
+
+            try {
+                await fetch(APP_CONFIG.googleScriptUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify(payload)
+                });
+                
+                alert(`เก่งมากครับ ${name}! \nหนูได้คะแนน ${score}/${APP_CONFIG.questions.length} \nระบบได้บันทึกคะแนนส่งคุณครูเรียบร้อยแล้วครับ`);
+            } catch (e) {
+                alert("ส่งคะแนนไม่สำเร็จ แต่ตรวจคะแนนให้แล้วนะ! ได้ " + score + " คะแนน");
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('btn-submit').classList.add('opacity-50');
+                document.getElementById('btn-submit').innerText = "✅ ส่งคะแนนแล้ว (" + score + " คะแนน)";
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
